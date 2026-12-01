@@ -1,0 +1,938 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    :root {
+      --navy: #071329;
+      --panel: #0d2039;
+      --gold: #ddb45f;
+      --gold2: #f2d48e;
+      --text: #f5f3ed;
+      --muted: #aab6c6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 18px;
+      background: var(--navy);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid rgba(221,180,95,.25);
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 13px;
+      border: 0;
+      background: transparent;
+      color: #9eacbd;
+      font-weight: bold;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+
+    .tab.active {
+      color: var(--gold2);
+      border-color: var(--gold);
+    }
+
+    h2 {
+      font-size: 22px;
+      margin: 0 0 6px;
+      letter-spacing: -.5px;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.6;
+      margin: 0 0 20px;
+    }
+
+    label {
+      display: block;
+      color: #cbd3df;
+      font-size: 11px;
+      margin: 13px 0 6px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,.13);
+      background: #102744;
+      color: #f4f5f7;
+      border-radius: 3px;
+      outline: none;
+      font-size: 12px;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--gold);
+    }
+
+    select option {
+      background: #102744;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .consent {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: #98a7ba;
+      font-size: 10px;
+      line-height: 1.5;
+      margin: 15px 0;
+    }
+
+    .consent input {
+      width: auto;
+      margin: 1px 0 0;
+      accent-color: var(--gold);
+    }
+
+    button.submit {
+      width: 100%;
+      margin-top: 12px;
+      padding: 13px;
+      background: linear-gradient(
+        110deg,
+        #f1d28a,
+        #c28b38
+      );
+      color: #071329;
+      border: 0;
+      border-radius: 3px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .message {
+      min-height: 35px;
+      margin-top: 12px;
+      padding: 9px;
+      border-radius: 3px;
+      font-size: 11px;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .message.ok {
+      display: block;
+      background: #123528;
+      color: #b9f0d2;
+      border: 1px solid #276449;
+    }
+
+    .message.err {
+      display: block;
+      background: #3a2024;
+      color: #ffd1d1;
+      border: 1px solid #79434a;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .privacy {
+      color: #71839a;
+      font-size: 9px;
+      line-height: 1.5;
+      margin-top: 14px;
+    }
+
+    .member-result {
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid rgba(221,180,95,.3);
+      background: #102744;
+      border-radius: 4px;
+      display: none;
+    }
+
+    .member-result h3 {
+      color: var(--gold2);
+      margin: 0 0 10px;
+      font-size: 15px;
+    }
+
+    .member-result p {
+      margin: 7px 0;
+      color: #d9e1ec;
+      font-size: 12px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .member-result strong {
+      color: var(--gold);
+    }
+
+    @media(max-width:440px) {
+      .row {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      body {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- MEMBER PORTAL TABS -->
+
+  <div class="tabs">
+    <button
+      class="tab active"
+      id="signupTab"
+      type="button"
+      onclick="showTab('signup')">
+      CREATE ACCOUNT
+    </button>
+
+    <button
+      class="tab"
+      id="loginTab"
+      type="button"
+      onclick="showTab('login')">
+      LOGIN
+    </button>
+  </div>
+
+
+  <!-- REGISTRATION SECTION -->
+
+  <section id="signupPanel">
+
+    <h2>Create your account</h2>
+
+    <p class="sub">
+      Register your details to connect with
+      Vibhuvan Technologies.
+    </p>
+
+    <form id="signupForm">
+
+      <label for="name">Full name *</label>
+
+      <input
+        id="name"
+        name="name"
+        type="text"
+        autocomplete="name"
+        required
+        minlength="2"
+        maxlength="100"
+        placeholder="Enter your full name"
+      >
+
+
+      <label for="email">Email address *</label>
+
+      <input
+        id="email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        required
+        placeholder="you@example.com"
+      >
+
+
+      <label for="mobile">Mobile number *</label>
+
+      <input
+        id="mobile"
+        name="mobile"
+        type="tel"
+        inputmode="numeric"
+        autocomplete="tel"
+        required
+        pattern="[0-9+() -]{10,20}"
+        placeholder="+91 9876543210"
+      >
+
+
+      <label for="category">
+        Candidate category *
+      </label>
+
+      <select
+        id="category"
+        name="category"
+        required
+      >
+        <option value="">
+          Select your category
+        </option>
+
+        <option value="Student">
+          Student
+        </option>
+
+        <option value="Professional">
+          Professional
+        </option>
+
+        <option value="Job Seeker">
+          Job Seeker
+        </option>
+
+        <option value="Other">
+          Other
+        </option>
+      </select>
+
+
+      <label class="consent">
+
+        <input
+          type="checkbox"
+          name="consent"
+          value="yes"
+          required
+        >
+
+        <span>
+          I agree that Vibhuvan Technologies may
+          use these details to manage my registration
+          and contact me about relevant services.
+          I have read the privacy notice.
+        </span>
+
+      </label>
+
+
+      <button
+        class="submit"
+        id="signupButton"
+        type="submit"
+      >
+        CREATE ACCOUNT →
+      </button>
+
+
+      <div
+        class="message"
+        id="signupMessage"
+        role="status"
+      ></div>
+
+    </form>
+
+  </section>
+
+
+  <!-- LOGIN SECTION -->
+
+  <section id="loginPanel" class="hidden">
+
+    <h2>Welcome back</h2>
+
+    <p class="sub">
+      Enter the email address and mobile number
+      used during registration.
+    </p>
+
+    <form id="loginForm">
+
+      <label for="loginEmail">
+        Email address *
+      </label>
+
+      <input
+        id="loginEmail"
+        name="email"
+        type="email"
+        autocomplete="email"
+        required
+        placeholder="you@example.com"
+      >
+
+
+      <label for="loginMobile">
+        Mobile number *
+      </label>
+
+      <input
+        id="loginMobile"
+        name="mobile"
+        type="tel"
+        inputmode="numeric"
+        autocomplete="tel"
+        required
+        pattern="[0-9+() -]{10,20}"
+        placeholder="+91 9876543210"
+      >
+
+
+      <button
+        class="submit"
+        id="loginButton"
+        type="submit"
+      >
+        CHECK MY ACCOUNT →
+      </button>
+
+
+      <div
+        class="message"
+        id="loginMessage"
+        role="status"
+      ></div>
+
+
+      <!-- MEMBER DETAILS RESULT -->
+
+      <div
+        class="member-result"
+        id="memberResult"
+      >
+
+        <h3>Member details</h3>
+
+        <p>
+          <strong>Name:</strong>
+          <span id="memberName"></span>
+        </p>
+
+        <p>
+          <strong>Registration ID:</strong>
+          <span id="memberRegistrationId"></span>
+        </p>
+
+        <p>
+          <strong>Category:</strong>
+          <span id="memberCategory"></span>
+        </p>
+
+        <p>
+          <strong>Status:</strong>
+          <span id="memberStatus"></span>
+        </p>
+
+      </div>
+
+    </form>
+
+
+    <p class="privacy">
+      Security note: this version checks whether
+      the email and mobile number match a
+      registration record. It does not verify
+      ownership using OTP. Do not use this
+      lookup to access private member data.
+    </p>
+
+  </section>
+
+
+  <!-- PRIVACY INFORMATION -->
+
+  <p class="privacy">
+    Your information is submitted to the
+    Vibhuvan Technologies registration
+    spreadsheet. Only authorised administrators
+    should have access to that sheet.
+  </p>
+
+
+  <!-- JAVASCRIPT -->
+
+  <script>
+
+    /**
+     * Switch between registration and login.
+     */
+    function showTab(tab) {
+
+      document
+        .getElementById('signupPanel')
+        .classList
+        .toggle(
+          'hidden',
+          tab !== 'signup'
+        );
+
+      document
+        .getElementById('loginPanel')
+        .classList
+        .toggle(
+          'hidden',
+          tab !== 'login'
+        );
+
+      document
+        .getElementById('signupTab')
+        .classList
+        .toggle(
+          'active',
+          tab === 'signup'
+        );
+
+      document
+        .getElementById('loginTab')
+        .classList
+        .toggle(
+          'active',
+          tab === 'login'
+        );
+
+      clearMessages();
+    }
+
+
+    /**
+     * Clear previous messages.
+     */
+    function clearMessages() {
+
+      const signupMessage =
+        document.getElementById(
+          'signupMessage'
+        );
+
+      const loginMessage =
+        document.getElementById(
+          'loginMessage'
+        );
+
+      signupMessage.textContent = '';
+      signupMessage.className = 'message';
+
+      loginMessage.textContent = '';
+      loginMessage.className = 'message';
+
+      document
+        .getElementById('memberResult')
+        .style.display = 'none';
+    }
+
+
+    /**
+     * Display success or error message.
+     */
+    function showMessage(
+      id,
+      text,
+      isSuccess
+    ) {
+
+      const element =
+        document.getElementById(id);
+
+      element.textContent = text;
+
+      element.className =
+        'message ' +
+        (isSuccess ? 'ok' : 'err');
+    }
+
+
+    /**
+     * Button loading state.
+     */
+    function setBusy(
+      button,
+      busy,
+      originalLabel
+    ) {
+
+      button.disabled = busy;
+
+      button.textContent =
+        busy
+          ? 'PLEASE WAIT…'
+          : originalLabel;
+    }
+
+
+    /**
+     * Check whether the portal is
+     * running inside Apps Script.
+     */
+    function isAppsScriptAvailable() {
+
+      return (
+        typeof google !== 'undefined' &&
+        google.script &&
+        google.script.run
+      );
+    }
+
+
+    /**
+     * REGISTRATION FORM SUBMISSION
+     */
+    document
+      .getElementById('signupForm')
+      .addEventListener(
+        'submit',
+        function(event) {
+
+          event.preventDefault();
+
+          const form = this;
+
+          const button =
+            document.getElementById(
+              'signupButton'
+            );
+
+          if (!form.reportValidity()) {
+            return;
+          }
+
+          if (!isAppsScriptAvailable()) {
+
+            showMessage(
+              'signupMessage',
+              'Please open the deployed Apps Script portal URL. Registration will not work from a local HTML preview.',
+              false
+            );
+
+            return;
+          }
+
+
+          // Collect registration data.
+          const formData =
+            new FormData(form);
+
+          const data = {
+            fullName:
+              formData.get('name'),
+
+            email:
+              formData.get('email'),
+
+            mobile:
+              formData.get('mobile'),
+
+            category:
+              formData.get('category'),
+
+            consent:
+              formData.get('consent')
+          };
+
+
+          setBusy(
+            button,
+            true,
+            'CREATE ACCOUNT →'
+          );
+
+
+          // Call Code.gs registerMember().
+          google.script.run
+
+            .withSuccessHandler(
+              function(result) {
+
+                setBusy(
+                  button,
+                  false,
+                  'CREATE ACCOUNT →'
+                );
+
+                if (!result) {
+
+                  showMessage(
+                    'signupMessage',
+                    'No response received from the server.',
+                    false
+                  );
+
+                  return;
+                }
+
+
+                let message =
+                  result.message ||
+                  'Registration completed.';
+
+
+                if (
+                  result.ok &&
+                  result.registrationId
+                ) {
+
+                  message +=
+                    ' Registration ID: ' +
+                    result.registrationId;
+                }
+
+
+                showMessage(
+                  'signupMessage',
+                  message,
+                  result.ok
+                );
+
+
+                if (result.ok) {
+
+                  form.reset();
+
+                  // Switch to login after registration.
+                  setTimeout(
+                    function() {
+                      showTab('login');
+
+                      document
+                        .getElementById(
+                          'loginEmail'
+                        )
+                        .value = data.email;
+
+                      showMessage(
+                        'loginMessage',
+                        'Registration successful. You may now check your member account.',
+                        true
+                      );
+                    },
+                    1500
+                  );
+                }
+
+              }
+            )
+
+            .withFailureHandler(
+              function(error) {
+
+                setBusy(
+                  button,
+                  false,
+                  'CREATE ACCOUNT →'
+                );
+
+                showMessage(
+                  'signupMessage',
+                  error.message ||
+                  'Unable to register. Please try again.',
+                  false
+                );
+
+              }
+            )
+
+            .registerMember(data);
+
+        }
+      );
+
+
+    /**
+     * MEMBER LOGIN FORM
+     */
+    document
+      .getElementById('loginForm')
+      .addEventListener(
+        'submit',
+        function(event) {
+
+          event.preventDefault();
+
+          const form = this;
+
+          const button =
+            document.getElementById(
+              'loginButton'
+            );
+
+          if (!form.reportValidity()) {
+            return;
+          }
+
+
+          if (!isAppsScriptAvailable()) {
+
+            showMessage(
+              'loginMessage',
+              'Please open the deployed Apps Script portal URL. Login lookup will not work from a local HTML preview.',
+              false
+            );
+
+            return;
+          }
+
+
+          const formData =
+            new FormData(form);
+
+          const data = {
+            email:
+              formData.get('email'),
+
+            mobile:
+              formData.get('mobile')
+          };
+
+
+          setBusy(
+            button,
+            true,
+            'CHECK MY ACCOUNT →'
+          );
+
+
+          // IMPORTANT:
+          // This must match the function name
+          // in Code.gs: loginMember()
+          google.script.run
+
+            .withSuccessHandler(
+              function(result) {
+
+                setBusy(
+                  button,
+                  false,
+                  'CHECK MY ACCOUNT →'
+                );
+
+
+                if (!result) {
+
+                  showMessage(
+                    'loginMessage',
+                    'No response received from the server.',
+                    false
+                  );
+
+                  return;
+                }
+
+
+                if (result.ok) {
+
+                  showMessage(
+                    'loginMessage',
+                    result.message ||
+                    'Member details matched.',
+                    true
+                  );
+
+
+                  // Display returned member details.
+                  document
+                    .getElementById(
+                      'memberName'
+                    )
+                    .textContent =
+                      result.name || '';
+
+
+                  document
+                    .getElementById(
+                      'memberRegistrationId'
+                    )
+                    .textContent =
+                      result.registrationId || '';
+
+
+                  document
+                    .getElementById(
+                      'memberCategory'
+                    )
+                    .textContent =
+                      result.category || '';
+
+
+                  document
+                    .getElementById(
+                      'memberStatus'
+                    )
+                    .textContent =
+                      result.status || '';
+
+
+                  document
+                    .getElementById(
+                      'memberResult'
+                    )
+                    .style.display = 'block';
+
+                } else {
+
+                  showMessage(
+                    'loginMessage',
+                    result.message ||
+                    'Member not found. Please check your details.',
+                    false
+                  );
+
+                  document
+                    .getElementById(
+                      'memberResult'
+                    )
+                    .style.display = 'none';
+
+                }
+
+              }
+            )
+
+            .withFailureHandler(
+              function(error) {
+
+                setBusy(
+                  button,
+                  false,
+                  'CHECK MY ACCOUNT →'
+                );
+
+                showMessage(
+                  'loginMessage',
+                  error.message ||
+                  'Unable to check account. Please try again.',
+                  false
+                );
+
+              }
+            )
+
+            // Correct backend function name.
+            .loginMember(data);
+
+        }
+      );
+
+  </script>
+
+</body>
+</html>
